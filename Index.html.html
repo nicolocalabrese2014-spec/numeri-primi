@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numeri Primi Vicini - Calcolatore Matematico</title>
+    <!-- Caricamento di Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Caricamento del font Inter da Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Configurazione personalizzata di Tailwind per il font e colori -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Variabili CSS per i Temi Dinamici -->
+    <style id="themeStyles">
+        :root, [data-theme="indigo"] {
+            --bg-body: #020617;
+            --bg-surface: #0f172a;
+            --bg-surface-alt: rgba(15, 23, 42, 0.75);
+            --bg-input: #020617;
+            --border-color: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-soft: rgba(99, 102, 241, 0.15);
+            --primary-text: #a5b4fc;
+            --secondary: #a855f7;
+            --secondary-hover: #9333ea;
+            --secondary-soft: rgba(168, 85, 247, 0.15);
+            --secondary-text: #d8b4fe;
+        }
+
+        [data-theme="emerald"] {
+            --bg-body: #02130e;
+            --bg-surface: #06241b;
+            --bg-surface-alt: rgba(6, 36, 27, 0.75);
+            --bg-input: #02130e;
+            --border-color: #0d3b2e;
+            --text-main: #f0fdf4;
+            --text-muted: #86efac;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --primary-soft: rgba(16, 185, 129, 0.15);
+            --primary-text: #6ee7b7;
+            --secondary: #14b8a6;
+            --secondary-hover: #0d9488;
+            --secondary-soft: rgba(20, 184, 166, 0.15);
+            --secondary-text: #5eead4;
+        }
+
+        [data-theme="sunset"] {
+            --bg-body: #14090a;
+            --bg-surface: #241113;
+            --bg-surface-alt: rgba(36, 17, 19, 0.75);
+            --bg-input: #14090a;
+            --border-color: #421c20;
+            --text-main: #fff1f2;
+            --text-muted: #fda4af;
+            --primary: #f43f5e;
+            --primary-hover: #e11d48;
+            --primary-soft: rgba(244, 63, 94, 0.15);
+            --primary-text: #fda4af;
+            --secondary: #f59e0b;
+            --secondary-hover: #d97706;
+            --secondary-soft: rgba(245, 158, 11, 0.15);
+            --secondary-text: #fcd34d;
+        }
+
+        [data-theme="ocean"] {
+            --bg-body: #04101a;
+            --bg-surface: #091e30;
+            --bg-surface-alt: rgba(9, 30, 48, 0.75);
+            --bg-input: #04101a;
+            --border-color: #133552;
+            --text-main: #f0f9ff;
+            --text-muted: #7dd3fc;
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --primary-soft: rgba(14, 165, 233, 0.15);
+            --primary-text: #7dd3fc;
+            --secondary: #3b82f6;
+            --secondary-hover: #2563eb;
+            --secondary-soft: rgba(59, 130, 246, 0.15);
+            --secondary-text: #93c5fd;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: rgba(255, 255, 255, 0.85);
+            --bg-input: #f8fafc;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: rgba(79, 70, 229, 0.1);
+            --primary-text: #4338ca;
+            --secondary: #9333ea;
+            --secondary-hover: #7e22ce;
+            --secondary-soft: rgba(147, 51, 234, 0.1);
+            --secondary-text: #7e22ce;
+        }
+
+        /* Applicazione fluida delle variabili */
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .theme-surface {
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .theme-surface-alt {
+            background-color: var(--bg-surface-alt);
+            border-color: var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .theme-input {
+            background-color: var(--bg-input);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+        .theme-input:focus {
+            border-color: var(--primary);
+        }
+        .theme-muted {
+            color: var(--text-muted);
+        }
+        .theme-gradient {
+            background-image: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+        .theme-gradient-br {
+            background-image: linear-gradient(to bottom right, var(--primary), var(--secondary));
+        }
+        .theme-primary-badge {
+            background-color: var(--primary-soft);
+            color: var(--primary-text);
+        }
+        .theme-secondary-badge {
+            background-color: var(--secondary-soft);
+            color: var(--secondary-text);
+        }
+        .theme-primary-text { color: var(--primary-text); }
+        .theme-secondary-text { color: var(--secondary-text); }
+        .theme-primary-bg { background-color: var(--primary); }
+        .theme-secondary-bg { background-color: var(--secondary); }
+        .theme-line-bg { background-color: var(--border-color); }
+        .theme-ring { --tw-ring-color: var(--bg-body); }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- Intestazione -->
+    <header class="w-full border-b theme-surface-alt backdrop-blur-md sticky top-0 z-20">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl theme-gradient-br flex items-center justify-center shadow-lg">
+                    <span class="font-bold text-xl text-white">ℙ</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">PrimeFinder</h1>
+                    <p class="text-xs theme-muted hidden sm:block">Esploratore di Numeri Primi</p>
+                </div>
+            </div>
+            
+            <!-- Controlli Intestazione: Selettore Tema + Numero Casuale -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Selettore Palette Colori -->
+                <div class="relative">
+                    <button id="themeMenuBtn" onclick="toggleThemeMenu()" class="text-xs sm:text-sm px-3 py-2 rounded-lg theme-surface border hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer" title="Cambia stile colori">
+                        <span id="currentThemeDot" class="w-3.5 h-3.5 rounded-full theme-gradient-br inline-block border border-white/30"></span>
+                        <span class="hidden md:inline font-medium">Tema</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 theme-muted" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+
+                    <!-- Menu a tendina Temi -->
+                    <div id="themeDropdown" class="hidden absolute right-0 mt-2 w-48 rounded-xl theme-surface border shadow-2xl p-1.5 z-30 animate-fade-in">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider theme-muted px-2.5 py-1.5">Scegli Stile Colori</p>
+                        <button onclick="setTheme('indigo')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs sm:text-sm flex items-center justify-between hover:bg-white/5 transition-colors cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500"></span>
+                                <span>Indaco Notte</span>
+                            </span>
+                            <span id="check-indigo" class="theme-primary-text font-bold">✓</span>
+                        </button>
+                        <button onclick="setTheme('emerald')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs sm:text-sm flex items-center justify-between hover:bg-white/5 transition-colors cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500"></span>
+                                <span>Smeraldo Matrix</span>
+                            </span>
+                            <span id="check-emerald" class="hidden theme-primary-text font-bold">✓</span>
+                        </button>
+                        <button onclick="setTheme('sunset')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs sm:text-sm flex items-center justify-between hover:bg-white/5 transition-colors cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-rose-500 to-amber-500"></span>
+                                <span>Tramonto Rubino</span>
+                            </span>
+                            <span id="check-sunset" class="hidden theme-primary-text font-bold">✓</span>
+                        </button>
+                        <button onclick="setTheme('ocean')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs sm:text-sm flex items-center justify-between hover:bg-white/5 transition-colors cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-sky-500 to-blue-600"></span>
+                                <span>Oceano Profondo</span>
+                            </span>
+                            <span id="check-ocean" class="hidden theme-primary-text font-bold">✓</span>
+                        </button>
+                        <div class="my-1 border-t theme-surface"></div>
+                        <button onclick="setTheme('light')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs sm:text-sm flex items-center justify-between hover:bg-black/5 transition-colors cursor-pointer">
+                            <span class="flex items-center gap-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-slate-100 to-indigo-200 border border-slate-400"></span>
+                                <span>Chiaro Pulito</span>
+                            </span>
+                            <span id="check-light" class="hidden theme-primary-text font-bold">✓</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pulsante di reset / esempio rapido -->
+                <button onclick="setRandomNumber()" class="text-xs sm:text-sm px-3 py-2 rounded-lg theme-surface hover:opacity-90 transition-all border flex items-center gap-2 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 theme-primary-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span class="hidden sm:inline">Numero Casuale</span>
+                    <span class="sm:hidden">Casuale</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-grow flex items-center justify-center px-4 py-8 sm:py-12">
+        <div class="w-full max-w-3xl space-y-8">
+            
+            <!-- Sezione Introduttiva e Input -->
+            <section class="theme-surface border rounded-2xl p-6 sm:p-8 shadow-2xl">
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Trova i Numeri Primi</h2>
+                    <p class="text-sm sm:text-base theme-muted">
+                        Inserisci un numero qualsiasi per scoprire i due primi più vicini e tutti i numeri primi precedenti.
+                    </p>
+                </div>
+
+                <!-- Form di Inserimento -->
+                <div class="max-w-md mx-auto space-y-4">
+                    <div class="relative">
+                        <input 
+                            type="number" 
+                            id="numberInput" 
+                            placeholder="Es. 42, 100, 2026..." 
+                            class="w-full theme-input border-2 rounded-xl px-5 py-4 text-xl sm:text-2xl font-bold text-center placeholder-slate-500 focus:outline-none transition-all shadow-inner"
+                            onkeydown="if(event.key === 'Enter') findPrimes()"
+                        >
+                        <!-- Pulsante per pulire l'input -->
+                        <button 
+                            id="clearBtn"
+                            onclick="clearInput()" 
+                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-2 theme-muted hover:opacity-80 rounded-lg"
+                            title="Cancella"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Box Messaggio di Errore / Avviso (sostituisce alert) -->
+                    <div id="messageBox" class="hidden rounded-xl p-3 text-sm text-center font-medium transition-all"></div>
+
+                    <button 
+                        onclick="findPrimes()" 
+                        class="w-full theme-gradient hover:opacity-95 active:scale-[0.99] text-white font-semibold py-4 px-6 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-base sm:text-lg cursor-pointer"
+                    >
+                        <span>Calcola Numeri Primi</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sezione Risultati (Nascosta finché non si calcola) -->
+            <section id="resultsSection" class="hidden space-y-6 animate-fade-in">
+                
+                <!-- Badge Stato del Numero Inserito -->
+                <div id="inputStatusBadge" class="flex flex-col sm:flex-row items-center justify-center gap-2 text-center p-4 rounded-xl theme-surface-alt border">
+                    <!-- Popolato dinamicamente via JS -->
+                </div>
+
+                <!-- Griglia dei Due Numeri Primi Vicini -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    
+                    <!-- Card Numero Primo Precedente -->
+                    <div class="theme-surface border rounded-2xl p-6 transition-all relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 theme-primary-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                            </svg>
+                        </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold uppercase tracking-wider theme-primary-badge px-3 py-1 rounded-full">
+                                Primo Precedente (&lt;)
+                            </span>
+                            <button onclick="copyValue('prevPrimeVal')" class="theme-muted hover:opacity-80 p-1.5 rounded-lg transition-colors cursor-pointer" title="Copia numero">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="prevPrimeVal" class="text-4xl sm:text-5xl font-extrabold tracking-tight my-2">
+                            -
+                        </div>
+                        <p id="prevPrimeDist" class="text-sm theme-muted mt-3 flex items-center gap-1.5">
+                            <!-- Popolato via JS -->
+                        </p>
+                    </div>
+
+                    <!-- Card Numero Primo Successivo -->
+                    <div class="theme-surface border rounded-2xl p-6 transition-all relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 theme-secondary-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold uppercase tracking-wider theme-secondary-badge px-3 py-1 rounded-full">
+                                Primo Successivo (&gt;)
+                            </span>
+                            <button onclick="copyValue('nextPrimeVal')" class="theme-muted hover:opacity-80 p-1.5 rounded-lg transition-colors cursor-pointer" title="Copia numero">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="nextPrimeVal" class="text-4xl sm:text-5xl font-extrabold tracking-tight my-2">
+                            -
+                        </div>
+                        <p id="nextPrimeDist" class="text-sm theme-muted mt-3 flex items-center gap-1.5">
+                            <!-- Popolato via JS -->
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Linea Numerica Visiva -->
+                <div class="theme-surface-alt border rounded-2xl p-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider theme-muted mb-4 text-center">Rappresentazione sulla Linea Numerica</h3>
+                    <div class="flex items-center justify-between relative py-4 px-2 sm:px-8">
+                        <!-- Linea di collegamento -->
+                        <div class="absolute left-8 right-8 top-1/2 -translate-y-1/2 h-1 theme-line-bg rounded-full z-0"></div>
+                        
+                        <!-- Punto Sinistro (Primo Precedente) -->
+                        <div class="relative z-10 flex flex-col items-center">
+                            <div class="w-4 h-4 rounded-full theme-primary-bg ring-4 theme-ring mb-2"></div>
+                            <span id="linePrev" class="text-sm sm:text-base font-bold theme-primary-text">-</span>
+                        </div>
+
+                        <!-- Punto Centrale (Numero Inserito) -->
+                        <div class="relative z-10 flex flex-col items-center">
+                            <div class="w-5 h-5 rounded-full bg-current ring-4 theme-ring mb-2 shadow-lg"></div>
+                            <span id="lineCurrent" class="text-base sm:text-lg font-extrabold">-</span>
+                        </div>
+
+                        <!-- Punto Destro (Primo Successivo) -->
+                        <div class="relative z-10 flex flex-col items-center">
+                            <div class="w-4 h-4 rounded-full theme-secondary-bg ring-4 theme-ring mb-2"></div>
+                            <span id="lineNext" class="text-sm sm:text-base font-bold theme-secondary-text">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sezione: Tutti i Numeri Primi Precedenti -->
+                <div class="theme-surface border rounded-2xl p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b theme-surface">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                                <span>Numeri Primi Precedenti</span>
+                                <span id="primesCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full theme-primary-badge">
+                                    0
+                                </span>
+                            </h3>
+                            <p id="primesListSubtitle" class="text-xs theme-muted mt-0.5">
+                                Elenco dei numeri primi strettamente minori del numero inserito
+                            </p>
+                        </div>
+                        
+                        <button id="copyAllPrimesBtn" onclick="copyAllPrimes()" class="hidden self-start sm:self-auto text-xs px-3 py-2 rounded-lg theme-input hover:opacity-80 transition-colors border flex items-center gap-1.5 cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 theme-primary-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>Copia Elenco</span>
+                        </button>
+                    </div>
+
+                    <!-- Contenitore dei badge dei numeri primi -->
+                    <div id="allPrimesContainer" class="max-h-64 overflow-y-auto pr-1 flex flex-wrap gap-2">
+                        <!-- Popolato dinamicamente via JS -->
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t theme-surface-alt py-6 text-center text-xs theme-muted">
+        <p>Un numero primo è un numero naturale maggiore di 1 divisibile solo per 1 e per se stesso.</p>
+    </footer>
+
+    <!-- Logica JavaScript -->
+    <script>
+        const numberInput = document.getElementById('numberInput');
+        const clearBtn = document.getElementById('clearBtn');
+        const messageBox = document.getElementById('messageBox');
+        const resultsSection = document.getElementById('resultsSection');
+
+        // --- GESTIONE TEMI DINAMICI ---
+        const themes = ['indigo', 'emerald', 'sunset', 'ocean', 'light'];
+
+        function toggleThemeMenu() {
+            const dropdown = document.getElementById('themeDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function setTheme(themeName) {
+            if (!themes.includes(themeName)) themeName = 'indigo';
+            
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('primeFinderTheme', themeName);
+
+            // Aggiorna la spunta nel menu
+            themes.forEach(t => {
+                const checkEl = document.getElementById(`check-${t}`);
+                if (checkEl) {
+                    if (t === themeName) checkEl.classList.remove('hidden');
+                    else checkEl.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('themeDropdown').classList.add('hidden');
+        }
+
+        // Chiudi il menu temi se si clicca fuori
+        document.addEventListener('click', (e) => {
+            const menuBtn = document.getElementById('themeMenuBtn');
+            const dropdown = document.getElementById('themeDropdown');
+            if (menuBtn && dropdown && !menuBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // Carica il tema salvato all'avvio
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('primeFinderTheme') || 'indigo';
+            setTheme(savedTheme);
+        });
+        // -------------------------------
+
+        // Mostra/nasconde il pulsante per pulire l'input
+        numberInput.addEventListener('input', () => {
+            if (numberInput.value.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            hideMessage();
+        });
+
+        /**
+         * Verifica se un numero intero positivo è primo.
+         * Utilizza l'ottimizzazione 6k ± 1 per prestazioni elevate anche su numeri grandi.
+         * @param {number} num - Il numero da verificare
+         * @returns {boolean} - True se primo, false altrimenti
+         */
+        function isPrime(num) {
+            if (num <= 1) return false;
+            if (num <= 3) return true;
+            if (num % 2 === 0 || num % 3 === 0) return false;
+
+            for (let i = 5; i * i <= num; i += 6) {
+                if (num % i === 0 || num % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        /**
+         * Trova il numero primo strettamente minore di n.
+         * @param {number} n 
+         * @returns {number|null}
+         */
+        function getPreviousPrime(n) {
+            if (n <= 2) return null; // Non esistono numeri primi minori di 2
+            let candidate = n - 1;
+            while (candidate >= 2) {
+                if (isPrime(candidate)) return candidate;
+                candidate--;
+            }
+            return null;
+        }
+
+        /**
+         * Trova il numero primo strettamente maggiore di n.
+         * @param {number} n 
+         * @returns {number}
+         */
+        function getNextPrime(n) {
+            if (n < 2) return 2;
+            let candidate = n + 1;
+            while (true) {
+                if (isPrime(candidate)) return candidate;
+                candidate++;
+            }
+        }
+
+        /**
+         * Calcola tutti i numeri primi strettamente minori di n
+         * usando il Crivello di Eratostene (fino a un limite sicuro per la UI).
+         * @param {number} n 
+         * @returns {{primes: number[], truncated: boolean, limit: number}}
+         */
+        function getAllPrimesBefore(n) {
+            const MAX_LIMIT = 100000; // Limite massimo per mantenere l'interfaccia fluida
+            if (n <= 2) return { primes: [], truncated: false, limit: n };
+
+            const truncated = n > MAX_LIMIT;
+            const upperBound = truncated ? MAX_LIMIT : n;
+            
+            // Crivello di Eratostene
+            const sieve = new Uint8Array(upperBound);
+            const primes = [];
+
+            for (let i = 2; i < upperBound; i++) {
+                if (sieve[i] === 0) {
+                    primes.push(i);
+                    for (let j = i * i; j < upperBound; j += i) {
+                        sieve[j] = 1;
+                    }
+                }
+            }
+
+            return { primes, truncated, limit: upperBound };
+        }
+
+        // Variabile globale per memorizzare l'ultima lista calcolata (per la copia)
+        let currentPrimesList = [];
+
+        /**
+         * Mostra un messaggio personalizzato nell'interfaccia
+         */
+        function showMessage(text, type = 'error') {
+            messageBox.textContent = text;
+            messageBox.classList.remove('hidden', 'bg-red-500/10', 'text-red-400', 'border-red-500/20', 'bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
+            
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-500/10', 'text-red-400', 'border', 'border-red-500/20');
+            } else {
+                messageBox.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border', 'border-emerald-500/20');
+            }
+        }
+
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        /**
+         * Funzione principale invocata al click o invio
+         */
+        function findPrimes() {
+            try {
+                const rawValue = numberInput.value.trim();
+
+                if (rawValue === '') {
+                    showMessage('Per favore, inserisci un numero valido.');
+                    resultsSection.classList.add('hidden');
+                    return;
+                }
+
+                const num = Number(rawValue);
+
+                if (!Number.isInteger(num)) {
+                    showMessage('Inserisci un numero intero (senza decimali).');
+                    resultsSection.classList.add('hidden');
+                    return;
+                }
+
+                // Limite di sicurezza per evitare blocchi del browser su numeri astronomici in JS standard
+                if (Math.abs(num) > 9007199254740991) {
+                    showMessage('Il numero inserito è troppo grande per essere elaborato in sicurezza.');
+                    resultsSection.classList.add('hidden');
+                    return;
+                }
+
+                hideMessage();
+
+                // Calcolo dei due numeri primi più vicini
+                const prevPrime = getPreviousPrime(num);
+                const nextPrime = getNextPrime(num);
+                const currentIsPrime = isPrime(num);
+
+                updateUI(num, prevPrime, nextPrime, currentIsPrime);
+
+            } catch (error) {
+                console.error("Errore durante il calcolo:", error);
+                showMessage('Si è verificato un errore imprevisto durante il calcolo.');
+            }
+        }
+
+        /**
+         * Aggiorna il DOM con i risultati calcolati
+         */
+        function updateUI(num, prevPrime, nextPrime, currentIsPrime) {
+            const statusBadge = document.getElementById('inputStatusBadge');
+            const prevPrimeVal = document.getElementById('prevPrimeVal');
+            const prevPrimeDist = document.getElementById('prevPrimeDist');
+            const nextPrimeVal = document.getElementById('nextPrimeVal');
+            const nextPrimeDist = document.getElementById('nextPrimeDist');
+
+            // Formattazione numeri con separatore delle migliaia italiano
+            const fmt = (n) => n !== null ? n.toLocaleString('it-IT') : 'Nessuno';
+
+            // Stato del numero inserito
+            if (currentIsPrime) {
+                statusBadge.innerHTML = `
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
+                        ★ Numero Primo
+                    </span>
+                    <span class="text-sm theme-muted">
+                        Il numero <strong class="font-bold">${fmt(num)}</strong> è già un numero primo! Ecco i due primi adiacenti:
+                    </span>
+                `;
+            } else {
+                statusBadge.innerHTML = `
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium theme-primary-badge">
+                        Numero Non Primo
+                    </span>
+                    <span class="text-sm theme-muted">
+                        Ecco i due numeri primi più vicini a <strong class="font-bold">${fmt(num)}</strong>:
+                    </span>
+                `;
+            }
+
+            // Aggiornamento Card Precedente
+            if (prevPrime !== null) {
+                const diffPrev = num - prevPrime;
+                prevPrimeVal.textContent = fmt(prevPrime);
+                prevPrimeVal.classList.remove('opacity-40', 'text-2xl');
+                prevPrimeDist.innerHTML = `Distanza: <span class="theme-primary-text font-semibold">-${fmt(diffPrev)}</span> dal tuo numero`;
+            } else {
+                prevPrimeVal.textContent = 'Nessuno';
+                prevPrimeVal.classList.add('opacity-40', 'text-2xl');
+                prevPrimeDist.textContent = '2 è il numero primo più piccolo esistente.';
+            }
+
+            // Aggiornamento Card Successivo
+            const diffNext = nextPrime - num;
+            nextPrimeVal.textContent = fmt(nextPrime);
+            nextPrimeDist.innerHTML = `Distanza: <span class="theme-secondary-text font-semibold">+${fmt(diffNext)}</span> dal tuo numero`;
+
+            // Evidenzia quale dei due è in assoluto il più vicino
+            if (prevPrime !== null) {
+                const diffPrev = num - prevPrime;
+                if (diffPrev < diffNext) {
+                    prevPrimeDist.innerHTML += ` <span class="ml-auto text-xs theme-primary-badge px-2 py-0.5 rounded font-medium">Più vicino</span>`;
+                } else if (diffNext < diffPrev) {
+                    nextPrimeDist.innerHTML += ` <span class="ml-auto text-xs theme-secondary-badge px-2 py-0.5 rounded font-medium">Più vicino</span>`;
+                } else {
+                    prevPrimeDist.innerHTML += ` <span class="ml-auto text-xs theme-input border px-2 py-0.5 rounded">Equidistante</span>`;
+                    nextPrimeDist.innerHTML += ` <span class="ml-auto text-xs theme-input border px-2 py-0.5 rounded">Equidistante</span>`;
+                }
+            }
+
+            // Aggiornamento Linea Numerica
+            document.getElementById('linePrev').textContent = prevPrime !== null ? fmt(prevPrime) : '∅';
+            document.getElementById('lineCurrent').textContent = fmt(num);
+            document.getElementById('lineNext').textContent = fmt(nextPrime);
+
+            // Calcolo e rendering di tutti i numeri primi precedenti
+            renderAllPrimesBefore(num, fmt);
+
+            // Mostra la sezione risultati
+            resultsSection.classList.remove('hidden');
+        }
+
+        /**
+         * Popola la sezione con tutti i numeri primi minori del numero inserito
+         */
+        function renderAllPrimesBefore(num, fmt) {
+            const container = document.getElementById('allPrimesContainer');
+            const countBadge = document.getElementById('primesCountBadge');
+            const subtitle = document.getElementById('primesListSubtitle');
+            const copyBtn = document.getElementById('copyAllPrimesBtn');
+
+            const { primes, truncated, limit } = getAllPrimesBefore(num);
+            currentPrimesList = primes;
+
+            if (primes.length === 0) {
+                countBadge.textContent = '0';
+                subtitle.textContent = `Non ci sono numeri primi minori di ${fmt(num)}.`;
+                container.innerHTML = `<p class="text-sm theme-muted italic py-2">Nessun numero primo trovato prima di questa cifra.</p>`;
+                copyBtn.classList.add('hidden');
+                return;
+            }
+
+            countBadge.textContent = fmt(primes.length);
+            copyBtn.classList.remove('hidden');
+
+            if (truncated) {
+                subtitle.innerHTML = `Mostrati i primi <strong>${fmt(primes.length)}</strong> numeri primi minori di ${fmt(limit)} (limite di visualizzazione).`;
+            } else {
+                subtitle.innerHTML = `Trovati <strong>${fmt(primes.length)}</strong> numeri primi strettamente minori di ${fmt(num)}:`;
+            }
+
+            // Creazione efficiente degli elementi tramite DocumentFragment
+            const fragment = document.createDocumentFragment();
+            primes.forEach((p, index) => {
+                const span = document.createElement('span');
+                const isLast = index === primes.length - 1 && !truncated;
+                
+                span.className = isLast
+                    ? 'px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold theme-primary-badge border border-current/30'
+                    : 'px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium theme-input border hover:opacity-80 transition-opacity';
+                span.textContent = fmt(p);
+                fragment.appendChild(span);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(fragment);
+        }
+
+        /**
+         * Copia l'intero elenco dei numeri primi precedenti negli appunti
+         */
+        function copyAllPrimes() {
+            if (!currentPrimesList || currentPrimesList.length === 0) return;
+
+            const text = currentPrimesList.join(', ');
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showMessage(`Copiati ${currentPrimesList.length.toLocaleString('it-IT')} numeri primi negli appunti!`, 'success');
+            setTimeout(hideMessage, 2500);
+        }
+
+        /**
+         * Pulisce l'input e nasconde i risultati
+         */
+        function clearInput() {
+            numberInput.value = '';
+            clearBtn.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+            hideMessage();
+            numberInput.focus();
+        }
+
+        /**
+         * Genera un numero casuale per testare l'app velocemente
+         */
+        function setRandomNumber() {
+            const randomNum = Math.floor(Math.random() * 10000) + 10;
+            numberInput.value = randomNum;
+            clearBtn.classList.remove('hidden');
+            findPrimes();
+        }
+
+        /**
+         * Copia il valore negli appunti
+         */
+        function copyValue(elementId) {
+            const text = document.getElementById(elementId).textContent.replace(/\./g, '');
+            if (text === 'Nessuno' || text === '-') return;
+
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showMessage(`Numero ${text} copiato negli appunti!`, 'success');
+            setTimeout(hideMessage, 2500);
+        }
+    </script>
+</body>
+</html>
